@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#eaf3fb">
+  <meta name="description" content="SMART GAS LAB ห้องปฏิบัติการเสมือนสำหรับทดลองและเก็บข้อมูลกฎของแก๊ส 4 กฎ ได้แก่ บอยล์ ชาร์ล เกย์-ลูสแซก และอาโวกาโดร">
+  <title>SMART GAS LAB — ห้องปฏิบัติการเสมือนกฎของแก๊ส</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+
+  <!-- ========== APP SHELL ========== -->
+  <div id="app" class="app">
+
+    <!-- ========== GLOBAL HEADER (dashboard และ lab) ========== -->
+    <header id="app-header" class="app-header" hidden>
+      <div class="app-header__brand">
+        <span class="app-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="32" height="32" role="img" aria-label="โลโก้ SMART GAS LAB">
+            <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2"></circle>
+            <circle cx="14" cy="16" r="3" fill="currentColor"></circle>
+            <circle cx="26" cy="15" r="2.4" fill="currentColor"></circle>
+            <circle cx="21" cy="26" r="2.8" fill="currentColor"></circle>
+          </svg>
+        </span>
+        <span class="app-header__title">SMART GAS LAB</span>
+      </div>
+
+      <div id="student-badge" class="student-badge" aria-live="polite">
+        <span id="student-badge-name" class="student-badge__name"></span>
+        <span id="student-badge-meta" class="student-badge__meta"></span>
+      </div>
+
+      <div class="app-header__actions">
+        <label class="toggle" for="toggle-animation">
+          <input type="checkbox" id="toggle-animation" checked>
+          <span class="toggle__label">อนิเมชัน</span>
+        </label>
+        <button type="button" id="btn-edit-profile" class="btn btn--ghost">แก้ไขข้อมูลผู้เรียน</button>
+        <button type="button" id="btn-clear-all" class="btn btn--danger-ghost">ล้างข้อมูลทั้งหมด</button>
+      </div>
+    </header>
+
+    <!-- ========== MAIN ========== -->
+    <main id="app-main" class="app-main">
+
+      <!-- ========================================================= -->
+      <!-- PAGE: WELCOME (หน้าเริ่มต้น)                               -->
+      <!-- ========================================================= -->
+      <section id="page-welcome" class="page page--welcome" aria-labelledby="welcome-heading">
+        <div class="welcome__stage">
+          <div id="welcome-scene" class="welcome-scene" aria-hidden="true"></div>
+          <canvas id="canvas-welcome" class="welcome-scene__particles" aria-hidden="true"></canvas>
+        </div>
+
+        <div class="welcome__content">
+          <p class="welcome__eyebrow">ห้องปฏิบัติการเสมือน</p>
+          <h1 id="welcome-heading" class="welcome__logo">SMART GAS LAB</h1>
+          <p class="welcome__subtitle">ห้องปฏิบัติการเสมือนสำหรับทดลองและเก็บข้อมูลกฎของแก๊ส</p>
+          <p class="welcome__tagline">ทดลอง ปรับค่า สังเกตอนุภาค วิเคราะห์ข้อมูล และค้นพบกฎด้วยตนเอง</p>
+
+          <div class="welcome__actions">
+            <button type="button" id="btn-start" class="btn btn--primary btn--lg">เริ่มทดลอง</button>
+            <button type="button" id="btn-about" class="btn btn--ghost btn--lg">เกี่ยวกับแอป</button>
+          </div>
+
+          <p class="welcome__credit">พัฒนาโดย นายธนพงศ์ ชาชิโย คุณครูโรงเรียนทรายทองวิทยา</p>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PAGE: PROFILE (กรอกข้อมูลผู้เรียน)                          -->
+      <!-- ========================================================= -->
+      <section id="page-profile" class="page page--profile" aria-labelledby="profile-heading" hidden>
+        <div class="card card--form">
+          <h2 id="profile-heading" class="card__title">ข้อมูลผู้เรียน</h2>
+          <p class="card__hint">กรอกข้อมูลเพื่อบันทึกในเครื่องนี้ ระบบไม่ส่งข้อมูลออกไปที่ใด</p>
+
+          <div class="field">
+            <label class="field__label" for="input-student-name">ชื่อ–สกุล</label>
+            <input type="text" id="input-student-name" class="field__input" autocomplete="name" placeholder="เช่น สมชาย ใจดี" maxlength="80">
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="input-student-class">ชั้น</label>
+              <input type="text" id="input-student-class" class="field__input" placeholder="เช่น ม.4/1" maxlength="20">
+            </div>
+            <div class="field">
+              <label class="field__label" for="input-student-number">เลขที่</label>
+              <input type="text" id="input-student-number" class="field__input" inputmode="numeric" placeholder="เช่น 12" maxlength="4">
+            </div>
+          </div>
+
+          <p id="profile-error" class="field__error" role="alert" aria-live="assertive"></p>
+
+          <div class="card__actions">
+            <button type="button" id="btn-profile-back" class="btn btn--ghost">ย้อนกลับ</button>
+            <button type="button" id="btn-enter-lab" class="btn btn--primary">เข้าสู่ห้องปฏิบัติการ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PAGE: DASHBOARD                                            -->
+      <!-- ========================================================= -->
+      <section id="page-dashboard" class="page page--dashboard" aria-labelledby="dashboard-heading" hidden>
+        <div class="dashboard__head">
+          <h2 id="dashboard-heading" class="page__title">เลือกกฎของแก๊สที่จะทดลอง</h2>
+          <p class="page__subtitle">แต่ละกฎเก็บข้อมูลได้ 5 จุด ปรับค่าเอง สังเกตอนุภาค แล้วสร้างกราฟ</p>
+        </div>
+
+        <div class="dashboard__grid">
+
+          <!-- Card 1: Boyle -->
+          <article class="law-card" id="law-card-boyle" data-law="BOYLE">
+            <div class="law-card__visual" id="card-visual-boyle" aria-hidden="true"></div>
+            <div class="law-card__body">
+              <h3 class="law-card__name">กฎของบอยล์</h3>
+              <p class="law-card__en">Boyle's Law</p>
+              <p class="law-card__desc">เมื่ออุณหภูมิและจำนวนโมลคงที่ ความดันแปรผกผันกับปริมาตร</p>
+              <div class="law-card__status">
+                <span class="badge" id="status-badge-boyle">ยังไม่เริ่ม</span>
+                <span class="law-card__count" id="count-boyle">0/5</span>
+              </div>
+            </div>
+            <div class="law-card__actions">
+              <button type="button" class="btn btn--primary btn--sm" id="btn-start-boyle" data-law="BOYLE" data-action="start">เริ่มทดลอง</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="btn-continue-boyle" data-law="BOYLE" data-action="continue">ทำต่อ</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="btn-result-boyle" data-law="BOYLE" data-action="result">ดูผล</button>
+            </div>
+          </article>
+
+          <!-- Card 2: Charles -->
+          <article class="law-card" id="law-card-charles" data-law="CHARLES">
+            <div class="law-card__visual" id="card-visual-charles" aria-hidden="true"></div>
+            <div class="law-card__body">
+              <h3 class="law-card__name">กฎของชาร์ล</h3>
+              <p class="law-card__en">Charles's Law</p>
+              <p class="law-card__desc">เมื่อความดันและจำนวนโมลคงที่ ปริมาตรแปรผันตรงกับอุณหภูมิ (K)</p>
+              <div class="law-card__status">
+                <span class="badge" id="status-badge-charles">ยังไม่เริ่ม</span>
+                <span class="law-card__count" id="count-charles">0/5</span>
+              </div>
+            </div>
+            <div class="law-card__actions">
+              <button type="button" class="btn btn--primary btn--sm" id="btn-start-charles" data-law="CHARLES" data-action="start">เริ่มทดลอง</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="btn-continue-charles" data-law="CHARLES" data-action="continue">ทำต่อ</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="btn-result-charles" data-law="CHARLES" data-action="result">ดูผล</button>
+            </div>
+          </article>
+
+          <!-- Card 3: Gay-Lussac -->
+          <article class="law-card" id="law-card-gaylussac" data-law="GAY_LUSSAC">
+            <div class="law-card__visual" id="card-visual-gaylussac" aria-hidden="true"></div>
+            <div class="law-card__body">
+              <h3 class="law-card__name">กฎของเกย์-ลูสแซก</h3>
+              <p class="law-card__en">Gay-Lussac's Law</p>
+              <p class="law-card__desc">เมื่อปริมาตรและจำนวนโมลคงที่ ความดันแปรผันตรงกับอุณหภูมิ (K)</p>
+              <div class="law-card__status">
+                <span class="badge" id="status-badge-gaylussac">ยังไม่เริ่ม</span>
+                <span class="law-card__count" id="count-gaylussac">0/5</span>
+              </div>
+            </div>
+            <div class="law-card__actions">
+              <button type="button" class="btn btn--primary btn--sm" id="btn-start-gaylussac" data-law="GAY_LUSSAC" data-action="start">เริ่มทดลอง</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="btn-continue-gaylussac" data-law="GAY_LUSSAC" data-action="continue">ทำต่อ</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="btn-result-gaylussac" data-law="GAY_LUSSAC" data-action="result">ดูผล</button>
+            </div>
+          </article>
+
+          <!-- Card 4: Avogadro -->
+          <article class="law-card" id="law-card-avogadro" data-law="AVOGADRO">
+            <div class="law-card__visual" id="card-visual-avogadro" aria-hidden="true"></div>
+            <div class="law-card__body">
+              <h3 class="law-card__name">กฎของอาโวกาโดร</h3>
+              <p class="law-card__en">Avogadro's Law</p>
+              <p class="law-card__desc">เมื่ออุณหภูมิและความดันคงที่ ปริมาตรแปรผันตรงกับจำนวนโมล</p>
+              <div class="law-card__status">
+                <span class="badge" id="status-badge-avogadro">ยังไม่เริ่ม</span>
+                <span class="law-card__count" id="count-avogadro">0/5</span>
+              </div>
+            </div>
+            <div class="law-card__actions">
+              <button type="button" class="btn btn--primary btn--sm" id="btn-start-avogadro" data-law="AVOGADRO" data-action="start">เริ่มทดลอง</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="btn-continue-avogadro" data-law="AVOGADRO" data-action="continue">ทำต่อ</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="btn-result-avogadro" data-law="AVOGADRO" data-action="result">ดูผล</button>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PAGE: LAB (ห้องทดลอง — ใช้ร่วมกันทั้ง 4 กฎ)                 -->
+      <!-- ========================================================= -->
+      <section id="page-lab" class="page page--lab" aria-labelledby="lab-law-name-th" hidden>
+
+        <!-- Lab topbar -->
+        <div class="lab-topbar">
+          <button type="button" id="btn-lab-back" class="btn btn--ghost btn--sm">← กลับ Dashboard</button>
+          <div class="lab-topbar__titles">
+            <h2 id="lab-law-name-th" class="lab-topbar__th">—</h2>
+            <p id="lab-law-name-en" class="lab-topbar__en">—</p>
+          </div>
+          <span class="lab-topbar__count" id="lab-data-counter" aria-live="polite">0/5</span>
+        </div>
+
+        <!-- Step navigation -->
+        <nav id="lab-step-nav" class="step-nav" aria-label="ขั้นตอนการทดลอง">
+          <button type="button" class="step-nav__btn" id="btn-step-1" data-step="1"><span class="step-nav__num">1</span> ศึกษาอุปกรณ์และตัวแปร</button>
+          <button type="button" class="step-nav__btn" id="btn-step-2" data-step="2"><span class="step-nav__num">2</span> ปรับค่าและทดลอง</button>
+          <button type="button" class="step-nav__btn" id="btn-step-3" data-step="3"><span class="step-nav__num">3</span> เก็บข้อมูล</button>
+          <button type="button" class="step-nav__btn" id="btn-step-4" data-step="4"><span class="step-nav__num">4</span> สร้างกราฟ</button>
+          <button type="button" class="step-nav__btn" id="btn-step-5" data-step="5"><span class="step-nav__num">5</span> วิเคราะห์และสรุปผล</button>
+        </nav>
+
+        <!-- STEP 1: ข้อมูลอุปกรณ์และตัวแปร -->
+        <div id="lab-step-1-panel" class="lab-step-panel" data-step="1">
+          <div class="info-grid">
+            <div class="info-block">
+              <h3 class="info-block__title">วัตถุประสงค์</h3>
+              <p id="lab-objective" class="info-block__text">—</p>
+            </div>
+            <div class="info-block">
+              <h3 class="info-block__title">ตัวแปรต้น</h3>
+              <p id="lab-var-independent" class="info-block__text">—</p>
+            </div>
+            <div class="info-block">
+              <h3 class="info-block__title">ตัวแปรตาม</h3>
+              <p id="lab-var-dependent" class="info-block__text">—</p>
+            </div>
+            <div class="info-block">
+              <h3 class="info-block__title">ตัวแปรควบคุม</h3>
+              <p id="lab-var-controlled" class="info-block__text">—</p>
+            </div>
+          </div>
+          <div class="info-note" id="lab-equipment-note">
+            <p>ศึกษาอุปกรณ์ในแผงด้านซ้าย เมื่อพร้อมแล้วไปยังขั้นที่ 2 เพื่อปรับค่าและทดลอง</p>
+          </div>
+        </div>
+
+        <!-- STEP 2 + 3: พื้นที่ทดลองหลัก -->
+        <div id="lab-main" class="lab-main" data-step="2">
+
+          <!-- คอลัมน์ซ้าย: อุปกรณ์ + อนุภาค -->
+          <div class="lab-stage">
+            <div class="lab-stage__equipment">
+              <div id="equipment-stage" class="equipment-stage" role="img" aria-label="ภาพอุปกรณ์การทดลอง">
+                <p class="equipment-stage__fallback">กำลังเตรียมอุปกรณ์การทดลอง…</p>
+              </div>
+            </div>
+
+            <div class="lab-stage__particles">
+              <h3 class="lab-section-title">อนุภาคแก๊ส</h3>
+              <canvas id="canvas-particle" class="particle-canvas" width="360" height="220" aria-label="ภาพจำลองอนุภาคแก๊ส"></canvas>
+              <p class="particle-canvas__alt" id="canvas-particle-alt">ภาพจำลองการเคลื่อนที่ของอนุภาคแก๊สในสภาวะปัจจุบัน</p>
+              <p id="particle-description" class="particle-description" aria-live="polite">—</p>
+              <p class="particle-note">จำนวนอนุภาคที่เห็นเป็นตัวแทนเชิงเปรียบเทียบ ไม่ใช่จำนวนโมเลกุลจริง</p>
+            </div>
+          </div>
+
+          <!-- คอลัมน์ขวา: meter + controls + collect -->
+          <div class="lab-side">
+
+            <!-- Digital meter -->
+            <div id="lab-meter" class="meter-panel" aria-label="ค่าที่วัดได้">
+              <div class="meter" data-var="temperature">
+                <span class="meter__label">อุณหภูมิ</span>
+                <span class="meter__value" id="meter-temperature" aria-live="polite">—</span>
+                <span class="meter__unit">K</span>
+              </div>
+              <div class="meter" data-var="pressure">
+                <span class="meter__label">ความดัน</span>
+                <span class="meter__value" id="meter-pressure" aria-live="polite">—</span>
+                <span class="meter__unit">atm</span>
+              </div>
+              <div class="meter" data-var="volume">
+                <span class="meter__label">ปริมาตร</span>
+                <span class="meter__value" id="meter-volume" aria-live="polite">—</span>
+                <span class="meter__unit">mL</span>
+              </div>
+              <div class="meter" data-var="moles">
+                <span class="meter__label">จำนวนโมล</span>
+                <span class="meter__value" id="meter-moles" aria-live="polite">—</span>
+                <span class="meter__unit">mol</span>
+              </div>
+            </div>
+
+            <!-- Control panel -->
+            <div id="lab-controls" class="control-panel">
+              <h3 class="lab-section-title">แผงควบคุมตัวแปร</h3>
+
+              <div class="control" id="control-group-1">
+                <div class="control__head">
+                  <label class="control__label" id="label-control-1" for="input-control-1">ตัวแปร 1</label>
+                  <span class="control__value"><span id="value-control-1">—</span> <span class="control__unit" id="unit-control-1"></span></span>
+                </div>
+                <input type="range" id="input-control-1" class="slider" min="0" max="100" value="50" step="1">
+              </div>
+
+              <div class="control" id="control-group-2">
+                <div class="control__head">
+                  <label class="control__label" id="label-control-2" for="input-control-2">ตัวแปร 2</label>
+                  <span class="control__value"><span id="value-control-2">—</span> <span class="control__unit" id="unit-control-2"></span></span>
+                </div>
+                <input type="range" id="input-control-2" class="slider" min="0" max="100" value="50" step="1">
+              </div>
+
+              <div class="control" id="control-group-3">
+                <div class="control__head">
+                  <label class="control__label" id="label-control-3" for="input-control-3">ตัวแปร 3</label>
+                  <span class="control__value"><span id="value-control-3">—</span> <span class="control__unit" id="unit-control-3"></span></span>
+                </div>
+                <input type="range" id="input-control-3" class="slider" min="0" max="100" value="50" step="1">
+              </div>
+            </div>
+
+            <!-- Data collection -->
+            <div id="lab-collect" class="collect-panel">
+              <button type="button" id="btn-collect" class="btn btn--primary btn--block">เก็บข้อมูล (<span id="collect-count">0</span>/5)</button>
+              <div class="collect-panel__row">
+                <button type="button" id="btn-delete-last" class="btn btn--ghost btn--sm">ลบข้อมูลล่าสุด</button>
+                <button type="button" id="btn-clear-law" class="btn btn--danger-ghost btn--sm">ล้างข้อมูลกฎนี้</button>
+              </div>
+              <div class="collect-panel__row">
+                <button type="button" id="btn-review" class="btn btn--ghost btn--sm">ทบทวนข้อมูล</button>
+              </div>
+              <p id="collect-message" class="collect-panel__message" role="status" aria-live="polite"></p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- STEP 3: ตารางข้อมูล -->
+        <section id="lab-table-section" class="lab-block" data-step="3" aria-labelledby="table-heading">
+          <h3 id="table-heading" class="lab-block__title">ตารางข้อมูล</h3>
+          <div class="table-scroll">
+            <table id="table-data" class="data-table">
+              <caption id="table-caption" class="data-table__caption">ข้อมูลการทดลองที่นักเรียนเก็บเอง (สูงสุด 5 จุด)</caption>
+              <thead>
+                <tr id="table-head-row"></tr>
+              </thead>
+              <tbody id="table-body"></tbody>
+            </table>
+          </div>
+          <p id="table-empty" class="lab-block__hint">ยังไม่มีข้อมูล กดปุ่ม “เก็บข้อมูล” ในขั้นที่ 2 เพื่อเพิ่มจุดข้อมูล</p>
+        </section>
+
+        <!-- STEP 4: กราฟ -->
+        <section id="lab-graph-section" class="lab-block" data-step="4" aria-labelledby="graph-heading">
+          <h3 id="graph-heading" class="lab-block__title">กราฟจากข้อมูลของนักเรียน</h3>
+          <div class="graph-controls">
+            <div class="field field--inline">
+              <label class="field__label" for="select-axis-x">แกน X</label>
+              <select id="select-axis-x" class="field__select"></select>
+            </div>
+            <div class="field field--inline">
+              <label class="field__label" for="select-axis-y">แกน Y</label>
+              <select id="select-axis-y" class="field__select"></select>
+            </div>
+            <p id="graph-suggestion" class="graph-controls__hint"></p>
+          </div>
+          <div class="graph-wrap">
+            <canvas id="chart-main" class="graph-canvas" aria-label="กราฟความสัมพันธ์ของข้อมูลการทดลอง"></canvas>
+            <p id="graph-fallback" class="graph-wrap__fallback" hidden>ไม่สามารถโหลดไลบรารีกราฟได้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วรีเฟรชหน้า</p>
+          </div>
+          <p id="graph-empty" class="lab-block__hint">เก็บข้อมูลอย่างน้อย 2 จุดเพื่อสร้างกราฟ แล้วกดจุดบนกราฟเพื่อดูอุปกรณ์และอนุภาคของจุดนั้น</p>
+        </section>
+
+        <!-- STEP 5: คำถามสรุปผล -->
+        <section id="lab-quiz-section" class="lab-block" data-step="5" aria-labelledby="quiz-heading">
+          <h3 id="quiz-heading" class="lab-block__title">คำถามสรุปผล</h3>
+          <p class="quiz__prompt">ผลการทดลองของนักเรียนสอดคล้องกับข้อความใด</p>
+          <form id="quiz-form" class="quiz">
+            <div id="quiz-options" class="quiz__options"></div>
+            <p id="quiz-feedback" class="quiz__feedback" role="status" aria-live="polite"></p>
+            <div class="quiz__actions">
+              <button type="button" id="btn-quiz-submit" class="btn btn--primary">ตรวจคำตอบ</button>
+              <button type="button" id="btn-quiz-retry" class="btn btn--ghost" hidden>ลองใหม่</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- STEP 5: สรุปผล -->
+        <section id="lab-summary-section" class="lab-block" data-step="5" aria-labelledby="summary-heading" hidden>
+          <div id="summary-capture" class="summary-capture">
+            <h3 id="summary-heading" class="lab-block__title">สรุปผลการทดลอง</h3>
+            <div id="summary-content" class="summary-content"></div>
+          </div>
+          <div class="summary__actions">
+            <button type="button" id="btn-export-png" class="btn btn--primary">บันทึกสรุปเป็น PNG</button>
+            <button type="button" id="btn-summary-back" class="btn btn--ghost">กลับ Dashboard</button>
+          </div>
+        </section>
+
+        <!-- REPLAY PANEL (เปิดเมื่อกดจุดบนกราฟ) -->
+        <aside id="lab-replay" class="replay-panel" aria-labelledby="replay-heading" hidden>
+          <div class="replay-panel__head">
+            <h3 id="replay-heading" class="replay-panel__title">ทบทวนจุดข้อมูล</h3>
+            <button type="button" id="btn-replay-close" class="btn btn--icon" aria-label="ปิดแผงทบทวน">✕</button>
+          </div>
+          <div class="replay-panel__body">
+            <div class="replay-panel__visual">
+              <div id="equipment-replay" class="equipment-stage equipment-stage--replay" role="img" aria-label="ภาพอุปกรณ์ของจุดข้อมูลที่เลือก"></div>
+              <canvas id="canvas-replay-particle" class="particle-canvas" width="320" height="200" aria-label="ภาพจำลองอนุภาคของจุดข้อมูลที่เลือก"></canvas>
+            </div>
+            <div class="replay-panel__info">
+              <p id="replay-coords" class="replay-panel__coords">—</p>
+              <dl id="replay-values" class="replay-values"></dl>
+              <p id="replay-description" class="replay-panel__desc" aria-live="polite">—</p>
+              <button type="button" id="btn-replay-continue" class="btn btn--primary btn--block">ทดลองต่อจากจุดนี้</button>
+            </div>
+          </div>
+        </aside>
+
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PAGE: ABOUT (เกี่ยวกับแอป)                                 -->
+      <!-- ========================================================= -->
+      <section id="page-about" class="page page--about" aria-labelledby="about-heading" hidden>
+        <div class="card card--about">
+          <h2 id="about-heading" class="card__title">เกี่ยวกับ SMART GAS LAB</h2>
+          <p>SMART GAS LAB เป็นห้องปฏิบัติการเสมือนสำหรับทดลองและเก็บข้อมูลกฎของแก๊ส 4 กฎ ได้แก่ กฎของบอยล์ กฎของชาร์ล กฎของเกย์-ลูสแซก และกฎของอาโวกาโดร นักเรียนสามารถปรับค่าตัวแปร สังเกตพฤติกรรมของอนุภาค เก็บข้อมูล สร้างกราฟ และทบทวนแต่ละจุดข้อมูลได้ด้วยตนเอง</p>
+          <h3 class="card__subtitle">หมายเหตุเกี่ยวกับแบบจำลอง</h3>
+          <p>แบบจำลองนี้ใช้สมการแก๊สอุดมคติ (PV = nRT) เพื่อการเรียนรู้ ไม่ได้แทนพฤติกรรมของแก๊สจริงในทุกสภาวะ และจำนวนอนุภาคที่แสดงเป็นตัวแทนเชิงเปรียบเทียบ ไม่ใช่จำนวนโมเลกุลจริง</p>
+          <p class="about__credit">พัฒนาโดย นายธนพงศ์ ชาชิโย คุณครูโรงเรียนทรายทองวิทยา</p>
+          <div class="card__actions">
+            <button type="button" id="btn-about-back" class="btn btn--primary">ย้อนกลับ</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ========== FOOTER ========== -->
+    <footer id="app-footer" class="app-footer">
+      <p>SMART GAS LAB — ห้องปฏิบัติการเสมือนกฎของแก๊ส</p>
+      <p class="app-footer__credit">พัฒนาโดย นายธนพงศ์ ชาชิโย คุณครูโรงเรียนทรายทองวิทยา</p>
+    </footer>
+
+  </div>
+
+  <!-- ========== CONFIRM MODAL ========== -->
+  <div id="modal-overlay" class="modal-overlay" hidden>
+    <div id="modal-confirm" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-message">
+      <h2 id="modal-title" class="modal__title">ยืนยันการทำรายการ</h2>
+      <p id="modal-message" class="modal__message">คุณต้องการดำเนินการต่อหรือไม่</p>
+      <div class="modal__actions">
+        <button type="button" id="btn-modal-cancel" class="btn btn--ghost">ยกเลิก</button>
+        <button type="button" id="btn-modal-confirm" class="btn btn--danger">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TOAST ========== -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- ========== LOADING OVERLAY ========== -->
+  <div id="loading-overlay" class="loading-overlay" role="alert" aria-live="assertive" hidden>
+    <div class="loading-overlay__spinner" aria-hidden="true"></div>
+    <p class="loading-overlay__text">กำลังโหลด…</p>
+  </div>
+
+</body>
+</html>
